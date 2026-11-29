@@ -1,6 +1,8 @@
 node_modules/
 dist/
 build/
+.hostinger-build/
+dist-hostinger/
 .env
 services/media-service/uploads/complaints/*
 !services/media-service/uploads/complaints/.gitkeep

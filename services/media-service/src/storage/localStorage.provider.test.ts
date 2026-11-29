@@ -30,4 +30,19 @@ describe('localStorageProvider', () => {
     const resolved = absolutePathForKey('complaints/photo.jpg');
     expect(resolved).toBe(path.join(testRoot, 'complaints', 'photo.jpg'));
   });
+
+  it('read returns a stream for a key that was saved', async () => {
+    await localStorageProvider.save(Buffer.from('doc bytes'), 'doc.pdf', 'kyc');
+    const result = await localStorageProvider.read('kyc/doc.pdf');
+    expect(result).not.toBeNull();
+
+    const chunks: Buffer[] = [];
+    for await (const chunk of result!.stream as any) chunks.push(chunk as Buffer);
+    expect(Buffer.concat(chunks).toString()).toBe('doc bytes');
+  });
+
+  it('read returns null for a key that does not exist', async () => {
+    const result = await localStorageProvider.read('kyc/does-not-exist.pdf');
+    expect(result).toBeNull();
+  });
 });

@@ -23,9 +23,9 @@ async function upload(endpoint: string, file: PickedFile): Promise<string> {
 }
 
 export function uploadComplaintPhoto(file: PickedFile): Promise<string> {
-  return upload('/api/upload/complaint-photo', file);
+  return upload('/api/files/complaint-photo', file);
 }
 
 export function uploadKycDocument(file: PickedFile): Promise<string> {
-  return upload('/api/upload/kyc-document', file);
+  return upload('/api/files/kyc-document', file);
 }

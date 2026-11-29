@@ -17,7 +17,7 @@ export async function notify(payload: NotifyPayload): Promise<void> {
   try {
     const res = await fetch(`${env.notificationInternalUrl}/notify`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-internal-secret': env.notificationInternalSecret },
       body: JSON.stringify(payload),
     });
     if (!res.ok) {

@@ -1,4 +1,4 @@
-import { promises as fs } from 'fs';
+import { createReadStream, promises as fs } from 'fs';
 import path from 'path';
 import { env } from '../config/env.js';
 import type { StorageProvider } from './storage.interface.js';
@@ -12,6 +12,15 @@ export const localStorageProvider: StorageProvider = {
     const filePath = path.join(dir, filename);
     await fs.writeFile(filePath, buffer);
     return { key: `${subdir}/${filename}`, url: `/uploads/${subdir}/${filename}` };
+  },
+  async read(key) {
+    const filePath = absolutePathForKey(key);
+    try {
+      await fs.access(filePath);
+    } catch {
+      return null;
+    }
+    return { stream: createReadStream(filePath) };
   },
 };
 

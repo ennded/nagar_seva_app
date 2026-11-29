@@ -5,7 +5,8 @@ import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@apollo/server/express4';
 import { ApolloGateway, IntrospectAndCompose, RemoteGraphQLDataSource } from '@apollo/gateway';
 
-const PORT = Number(process.env.GATEWAY_PORT ?? 4000);
+const PORT = Number(process.env.PORT ?? process.env.GATEWAY_PORT ?? 4000);
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN?.split(',');
 const CORE_SERVICE_GRAPHQL_URL = process.env.CORE_SERVICE_GRAPHQL_URL ?? 'http://localhost:4001/graphql';
 const NOTIFICATION_SERVICE_GRAPHQL_URL =
   process.env.NOTIFICATION_SERVICE_GRAPHQL_URL ?? 'http://localhost:4002/graphql';
@@ -80,7 +81,7 @@ async function startGatewayWithRetry(): Promise<ApolloServer> {
 
 async function main() {
   const app = express();
-  app.use(cors());
+  app.use(cors(CLIENT_ORIGIN ? { origin: CLIENT_ORIGIN } : undefined));
 
   // Bind the port immediately so Render's health check passes and the service never shows as
   // "failed" while we're still waiting on cold subgraphs in the background.

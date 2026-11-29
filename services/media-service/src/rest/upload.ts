@@ -3,6 +3,21 @@ import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import path from 'path';
 import { storageProvider } from '../storage/index.js';
+import { getDirectUploadParams } from '../storage/cloudinaryStorage.provider.js';
+
+const UPLOAD_SUBDIRS = new Set(['complaints', 'kyc']);
+
+// Only meaningful in cloudinary mode (see index.ts) — hands the client a signed set of
+// Cloudinary upload parameters so it can upload the file bytes directly, bypassing this server
+// (and with it, Hostinger's edge block on file-upload routes) entirely.
+export function handleUploadInit(req: Request, res: Response) {
+  const { filename, subdir } = (req.body ?? {}) as { filename?: string; subdir?: string };
+  if (!filename || !subdir || !UPLOAD_SUBDIRS.has(subdir)) {
+    res.status(400).json({ error: 'filename and a valid subdir ("complaints" or "kyc") are required' });
+    return;
+  }
+  res.json({ mode: 'direct', ...getDirectUploadParams(filename, subdir) });
+}
 
 const ALLOWED_MIME = new Set([
   'image/jpeg',
